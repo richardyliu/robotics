@@ -1,0 +1,207 @@
+{
+ "scorecard": [
+  {
+   "thesis": "T1 Moravec holds: planning ~solved (VLMs); dexterous manipulation is THE wall.",
+   "grade": "CONFIRMED",
+   "verdict": "Largely holds — planning/embodied-reasoning is carried by VLMs; the wall is manipulation reliability, not cognition, though the wall is being chipped on narrow tasks.",
+   "evidence": [
+    "A Jan 2025 peer survey states bipedal walking is 'well explored and mastered' while whole-body dexterous manipulation 'has yet to be developed' — the locomotion-mature/manipulation-open asymmetry is the Moravec split. https://arxiv.org/html/2501.02116v1 (2025-01)",
+    "pi*0.6 needed real-world RL (RECAP) just to cut FAILURE rates on KNOWN skills — espresso ~40%→~10%, laundry ~50%→~25% — on simple parallel-jaw grippers, i.e. reliability is the binding problem. https://arxiv.org/abs/2511.14759 (2025-11)",
+    "Gemini Robotics-ER gives 2x–3x embodied-reasoning/control success over Gemini 2.0, confirming VLM planning transfers; the residual gap is low-level control. https://deepmind.google/blog/gemini-robotics-brings-ai-into-the-physical-world/ (2025-03)",
+    "Independent work ('Robust Skills, Brittle Grounding') finds motor primitives execute more reliably than instruction-conditioned task success — the wall is contact/grounding reliability, not planning. https://arxiv.org/pdf/2602.24143 (2026-02)"
+   ]
+  },
+  {
+   "thesis": "T2 Architecture is solved-enough (VLA+action chunking); DATA not architecture is the gap.",
+   "grade": "CONFIRMED",
+   "verdict": "Strongly confirmed — a convergent recipe (VLM backbone + action expert + action chunking) is universal; 2025–26 gains came from data/co-training/RL, not architectural reinvention.",
+   "evidence": [
+    "OpenVLA-OFT lifted LIBERO 76.5%→97.1% and 26x throughput via recipe tweaks (parallel decode + chunking + L1 regression), not a new architecture. https://arxiv.org/abs/2502.19645 (2025-02)",
+    "SmolVLA (450M params, ~23k community trajectories) hit 78.3% real SO-100 success, showing strong results without billions of params or 1M-trajectory regimes. https://huggingface.co/blog/smolvla (2025-06)",
+    "pi0/pi0.5/pi0.6 all share PaliGemma/Gemma3 VLM + flow-matching-or-FAST action expert + chunking; the deltas were co-training, Knowledge Insulation, and RL. https://arxiv.org/abs/2504.16054 (2025-04)",
+    "GR00T N1 (2.2B dual-system VLM+DiT) and Gemini Robotics converge on the same dual-system VLA template across labs. https://arxiv.org/abs/2503.14734 (2025-03)"
+   ]
+  },
+  {
+   "thesis": "T3 Data is binding constraint; ~100s of trillions of tokens needed; 5-finger >> grippers.",
+   "grade": "UPDATED",
+   "verdict": "Data IS the central lever, but the binding axis is DIVERSITY not raw token count; the '100s of trillions' figure is unsupported and the 5-finger>>gripper premium is unquantified in public data.",
+   "evidence": [
+    "The ICLR 2025 power law shows generalization scales with environment/object DIVERSITY (exponents ~-0.20 to -0.37), with demos-per-setting saturating ~50; 32 env-object pairs x50 demos → ~90% on unseen object+env. https://arxiv.org/html/2410.18647v3 (2025-04)",
+    "The largest disclosed real-robot corpus, AgiBot World Beta, is ~43.8T tokens (1,003,672 trajectories, 2,976.4 hrs) — 2–3 orders of magnitude below '100s of trillions,' which no public source quantifies. https://github.com/OpenDriveLab/AgiBot-World (2025-03)",
+    "pi0.5 OOD performance approaches in-distribution after only ~100 (precisely 104) training environments, undercutting brute-force-token framing. https://www.pi.website/blog/pi05 (2025-04)",
+    "5-finger data is now collectible at scale (Apple EgoDex: 829 hrs, finger-level 3D tracking) but no controlled 5-finger-vs-gripper scaling curve exists; the frontier still ships parallel-jaw grippers for the hardest RL tasks (pi*0.6). https://machinelearning.apple.com/research/egodex-learning-dexterous-manipulation (2025-05)"
+   ]
+  },
+  {
+   "thesis": "T4 Internet video = weak signal for manipulation (wrong angles, no proprioception); pretraining-only.",
+   "grade": "REFUTED",
+   "verdict": "Refuted as stated — embodiment-matched human video improves manipulation via CO-TRAINING (beyond pretraining); but T4's mechanism is vindicated: raw generic internet video is not a drop-in substitute, and the gain decays as robot data scales.",
+   "evidence": [
+    "EgoMimic: co-training on viewpoint-matched egocentric human video boosts success 34–228% over robot-only, and '1 hour of human data > 1 hour of robot data.' https://arxiv.org/abs/2410.24221 (2024-10)",
+    "A Jun 2026 cotraining study: +29.7pt absolute (41.7% vs 12.0%) in low-robot-data regime, but the benefit shrinks toward zero by ~10 robot environments and requires triangulated 3D hand pose. https://arxiv.org/html/2606.06627 (2026-06)",
+    "NVIDIA DreamGen: a video world model (WAN2.1, NOT Cosmos — corrected) taught a real GR1 humanoid 22 new verbs at 43.2% seen / 28.5% unseen vs 0% baseline from synthetic video. https://arxiv.org/html/2505.12705v1 (2025-05)",
+    "Generic Ego4D internet video (~3,670 hrs) remains mainly perception-pretraining with a persistent viewpoint/proprioception gap — exactly T4's stated mechanism, confirmed. https://github.com/Lyman-Smoker/Awesome_Ego_Action (2026-01)"
+   ]
+  },
+  {
+   "thesis": "T5 Simulation can't deliver true generalization (sim-to-real gap; world models don't grasp physics, cf Sora).",
+   "grade": "UPDATED",
+   "verdict": "Split — generative world models still do NOT grasp physics (confirmed), but classical physics-engine sim-to-real with domain randomization now hits single-digit gaps on narrow primitives (refutes the blanket framing).",
+   "evidence": [
+    "Meta IntPhys 2: best model V-JEPA 2 scores 57.51%, Gemini 2.5 Flash 55.63% (~chance) vs human 96.44% on intuitive-physics violation detection — world models don't grasp basic physics. https://arxiv.org/html/2506.09849v1 (2025-06)",
+    "WoW IDM Turing test: world-model videos executed on real robots succeed only 8.64% (Cosmos-Predict2) to 40.74% (best); 'visual realism alone is insufficient for embodied execution.' https://arxiv.org/html/2601.04137v1 (2026-01)",
+    "Counter: DexSim2Real reports 78.2% avg real success across 6 tasks with only an 8.3% sim-to-real gap; a soft-torso paper 88% real vs 94.1% sim (6.1% gap) — narrow tasks only. https://arxiv.org/html/2605.05241v1 (2026-01)",
+    "BD Atlas learned whole-body skills from ~150M sim runs transferred ZERO-SHOT to hardware; sim works for gross-body locomotion, still fails for fine-finger contact. https://rai-inst.com/resources/blog/rai-institute-2025-a-year-of-innovation-for-robotics-and-ai/ (2025-12)"
+   ]
+  },
+  {
+   "thesis": "T6 Real-world teleop = only viable data path -> revenue-generating high-variance deployments; industrial first.",
+   "grade": "UPDATED",
+   "verdict": "Teleop-as-data-path strongly confirmed; 'revenue-generating industrial-first' mostly not yet real — deployments are policy-pushed (China) or learning/teleop-assisted, and RL/synthetic data now supplement teleop.",
+   "evidence": [
+    "AgiBot World is 1M+ trajectories / 2,976 hrs of 100% VR+mocap teleop, and China stood up 40+ state-backed teleop 'data factories' (~$3/hr operators) — the flywheel runs on teleop. https://restofworld.org/2026/china-robots-training-centers-workers/ (2026-01)",
+    "Unitree's own IPO prospectus: 73.6% of 9M-2025 humanoid revenue was research/education, only ~9% true industrial — industrial-first is not yet the revenue reality. https://www.therobotreport.com/unitree-ipo-shows-a-real-hardware-business-the-humanoid-case-is-still-early/ (2026-03)",
+    "China's central government had to MANDATE 10,000 humanoids deployed by Dec 31 2026 — deployment is top-down policy-pushed, not market-pulled. https://www.rockingrobots.com/china-mobile-places-largest-ever-humanoid-robot-order/ (2026-01)",
+    "pi*0.6 RECAP shows RL-from-experience (not just teleop) now drives gains, and Tesla pivoted toward vision-only camera rigs — i.e. teleop is no longer the SOLE viable path. https://arxiv.org/abs/2511.14759 (2025-11)"
+   ]
+  },
+  {
+   "thesis": "T7 Consumers are the LAST use case.",
+   "grade": "UPDATED",
+   "verdict": "Challenged but largely intact — 1X opened consumer NEO preorders (consumer-FIRST commercially), but the home unit is materially teleoperated, so autonomous consumer capability remains last; consumer 'deployment' is a commercial offering, not autonomy.",
+   "evidence": [
+    "1X opened NEO home preorders ($20k or $499/mo, US deliveries 2026) — a consumer-first commercial offering that contradicts the literal 'last' framing. https://www.therobotreport.com/1x-announces-pre-order-launch-neo-humanoid-robot/ (2025-10)",
+    "But 1X's CEO confirmed home NEO relies on scheduled HUMAN teleoperators (who can view the home) for unlearned chores — autonomous consumer capability is NOT demonstrated. https://techcrunch.com/2025/12/11/1x-struck-a-deal-to-send-its-home-humanoids-to-factories-and-warehouses/ (2025-12)",
+    "1X is simultaneously redirecting 'home' NEO units to factories/warehouses, signaling industrial revenue is still the nearer-term path. https://techcrunch.com/2025/12/11/1x-struck-a-deal-to-send-its-home-humanoids-to-factories-and-warehouses/ (2025-12)",
+    "Apptronik/Figure/Agility commercial pilots remain industrial (Mercedes, GXO, BMW); Agility moved 100k+ totes at GXO — the verified deployment hours are industrial. https://www.geekwire.com/2026/digit-maker-agility-robotics-to-go-public-in-2-5b-deal-heres-what-the-filings-say-about-its-finances/ (2026-06)"
+   ]
+  },
+  {
+   "thesis": "T8 Hardware isn't the bottleneck; a STABLE humanoid form factor is required to compound the data flywheel.",
+   "grade": "UPDATED",
+   "verdict": "Split — the BODY/locomotion form factor has stabilized (confirms the flywheel-substrate half), but the HAND is an active hardware bottleneck (refutes 'hardware isn't the bottleneck').",
+   "evidence": [
+    "Body/locomotion is hardware-solved: Unitree H1 hit 10 m/s, G1 did a sim-to-real side-flip, 15-min sim-to-real locomotion training exists, VGGT does 3D perception in <1s. https://www.humanoidsdaily.com/news/unitree-h1-reclaims-speed-record-with-blistering-10-m-s-sprint (2026-04)",
+    "But Tesla HALTED Optimus assembly in 2025 over hand/forearm failures (~6-week hand lifespan, >$6k/hand), cutting the 2025 target 5,000→2,000 with hundreds of bodies left incomplete. https://www.trendforce.com/news/2025/10/10/news-tesla-reportedly-scales-back-optimus-production-as-hand-design-issues-stall-assembly/ (2025-10)",
+    "Every major shipped a NEW ~22-DOF tendon-driven hand in 2025–26 (Tesla Gen3, Figure 03, 1X NEO, Apollo) — the hand form factor is converging but actively churning, resetting the flywheel each generation. https://www.figure.ai/news/introducing-figure-03 (2025-10)",
+    "Stable platforms DO compound data: AgiBot's standardized 100-robot fleet generated the largest open dataset, supporting the 'stable form factor enables flywheel' half. https://arxiv.org/html/2503.06669v1 (2025-03)"
+   ]
+  },
+  {
+   "thesis": "T9 No generalization to NEW manipulation skills; 'no indication of such skills forming at current data scales.'",
+   "grade": "UPDATED",
+   "verdict": "Core stands on verified evidence — gains are object/instruction/environment generalization of KNOWN skills, not new-skill formation; the sole new-skill signals are either synthetic-data-driven (low %) or unquantified demos.",
+   "evidence": [
+    "UniDex trains discrete skill categories and explicitly claims NO emergent verbs; DexVLA's 'unseen tasks' = 100-demo fine-tuning of same skills; GEN-θ at 270k hrs shows no novel-skill emergence. https://arxiv.org/html/2603.22264v1 (2026-03)",
+    "pi0.5 generalizes to unseen HOMES and pi0.6 does box assembly out-of-the-box (~0%→20%), but these are environment/object/instruction generalization of cleaning/folding, not new motor skills. https://arxiv.org/abs/2504.16054 (2025-04)",
+    "The ICLR 2025 scaling law EXPLICITLY excludes task-level generalization ('We do not consider task-level generalization at this stage') — no public scaling curve shows new skills from data scale. https://arxiv.org/html/2410.18647v3 (2025-04)",
+    "The strongest counter-signal — Figure Helix 02's claim of skills 'previously out of reach' (pill extraction, syringe dosing) — discloses ZERO success rates; it is marketing-grade, not a measured new-skill result. https://www.figure.ai/news/helix-02 (2026-01)",
+    "Partial counter: NVIDIA DreamGen taught a real GR1 22 new verbs at 43.2%/28.5% from synthetic video — new-skill generalization, but single-lab and not from real-data scale alone. https://arxiv.org/html/2505.12705v1 (2025-05)"
+   ]
+  },
+  {
+   "thesis": "T10 Timelines 5-10+ yrs; capital-intensive; favors incumbents w/ captive revenue. Tesla/Optimus wins; Figure & 1X bought by big-tech.",
+   "grade": "UPDATED",
+   "verdict": "Capital-intensity + long-timeline legs CONFIRMED; 'Tesla wins outright' weakening on execution; 'Figure & 1X bought by big-tech' REFUTED to date — challengers raised mega-rounds and stayed independent.",
+   "evidence": [
+    "Tesla missed its 2025 5,000-unit target by >90% (a few hundred units), Musk admitted ZERO did useful work, paused production, redesigned the hand twice, and lost its program head — confirming 5-10+ yr capital-intensive timelines. https://electrek.co/2026/04/22/tesla-optimus-production-fremont-model-sx-line/ (2026-04)",
+    "Figure raised >$1B at $39B post-money (Sep 2025) and stayed INDEPENDENT with NVIDIA/Intel/Qualcomm as minority strategics, not acquirers — refuting the 'bought by big-tech' leg. https://www.figure.ai/news/series-c (2025-09)",
+    "1X stayed independent (raising up to $1B at >$10B) and Agility chose a $2.5B SPAC (public-market exit, not acquisition) — the acquisition prediction has not materialized. https://www.geekwire.com/2026/digit-maker-agility-robotics-to-go-public-in-2-5b-deal-heres-what-the-filings-say-about-its-finances/ (2026-06)",
+    "Capital-intensity confirmed by mega-rounds: PI $600M at $5.6B (corrected — the $14B was Skild AI, not PI), Skild $1.4B at >$14B, Apptronik $520M at ~$5.5B (Feb 2026, corrected from March). https://www.skild.ai/blogs/series-c (2026-01)"
+   ]
+  },
+  {
+   "thesis": "T11 Industry secrecy -> true SOTA unknowable; public frontier (PI) is a lower bound.",
+   "grade": "CONFIRMED",
+   "verdict": "Confirmed — every headline autonomy/deployment claim from Tesla, Figure, 1X, Apptronik rests on company assertion with no third-party audit; public results (PI, GR00T, AgiBot) are a lower bound.",
+   "evidence": [
+    "Figure's '8-hour autonomous shifts' and BotQ throughput are company PR with no independent throughput/uptime audit; autonomy was contested enough to force an extended livestream rebuttal. https://www.techtimes.com/articles/316632/20260514/figure-ais-helix-02-robots-complete-full-8-hour-autonomous-shifts-humanoid-race-intensifies.htm (2026-05)",
+    "Tesla Optimus demos at We,Robot (Oct 2024) were teleoperated and not disclosed live; true autonomous in-factory success rates are undisclosed — public demos are an upper bound on marketing. https://cybernews.com/tech/tesla-optimus-human-controlled-we-robot-event/ (2024-10)",
+    "BD/TRI's whole-body LBM 'single network generalizes' claim withholds task count, teleop hours, and success rates — unverifiable without numbers. https://www.tri.global/news/ai-powered-robot-boston-dynamics-and-toyota-research-institute-takes-key-step-towards-general (2025-08)",
+    "AgiBot World (43.8T tokens) and openpi weights are public LOWER bounds; Tesla/Figure/1X/PI full data scales are undisclosed, so true SOTA token/hour counts are unknowable. https://github.com/OpenDriveLab/AgiBot-World (2025-03)"
+   ]
+  }
+ ],
+ "dataset_rows": [
+  "| Model / Dataset | Org | Date | Params | Backbone / system | Train data scale | Key reported metric | demo/verified |",
+  "| RT-1 (baseline) | Google | 2022 | 35M | Transformer + discrete action tokens | ~130,000 episodes / 700+ tasks | pre-window scale anchor | verified |",
+  "| ACT / ALOHA (baseline) | Stanford | 2023 | ~80M | action-chunking transformer | ~50 demos/task bimanual | introduced action chunking | verified |",
+  "| pi0 | Physical Intelligence | Oct 2024 / OSS Feb 2025 | ~3.3B (PaliGemma 3B + ~300M action expert) | VLM + flow-matching action expert | >10,000 hrs cross-embodiment (proprietary) | open-sourced; pi0-FAST trains ~5x faster | verified |",
+  "| pi0.5 | Physical Intelligence | Apr 2025 | ~3.3B class | VLM + flow-matching, co-train + semantic subtasks | ~400 hrs mobile-manip across 104 homes + web | cleans 3 UNSEEN real homes; ~94% OOD vs 83% ID; 280k+80k steps | verified |",
+  "| pi0.6 | Physical Intelligence | Nov 2025 | Gemma3 4B + ~860M action expert | Knowledge Insulation (no grad to VLM) | inherits pi0.5 mix | box assembly ~0%→20% out-of-box; 63ms/chunk on 1 H100 | verified |",
+  "| pi*0.6 | Physical Intelligence | Nov 2025 | pi0.6 + RECAP RL | advantage-conditioned RL + teleop interventions | demos + on-policy + interventions | >2x throughput, ~½ failure on hardest tasks; 59 factory boxes; espresso ~90%+ | verified |",
+  "| GR00T N1 | NVIDIA | Mar 2025 | 2.2B (1.34B Eagle-2 VLM + 0.86B DiT) | dual-system S2 ~10Hz / S1 ~120Hz | ~50k H100-hrs; web+synthetic+real | open weights; +40% vs real-only via 780k synth traj | verified |",
+  "| GR00T N1.5 | NVIDIA | Jun 2025 | 3B (Eagle 2.5 2.1B frozen) + FLARE | frozen VLM + flow matching | co-train w/ human video | GR-1 lang-follow 46.6%→93.3%; overall 43.3%→83.0%; G1 44%→98.8% (seen) | verified |",
+  "| Gemini Robotics / -ER | Google DeepMind | Mar 2025 | undisclosed (Gemini 2.0 based) | VLA + embodied-reasoning variant | undisclosed | >2x generalization-bench vs other VLAs; ER 2–3x vs Gemini 2.0 | demo |",
+  "| Gemini Robotics On-Device / 1.5 | Google DeepMind | Jun–Sep 2025 | undisclosed | on-board VLA; ER↔VLA agentic 'thinking' | adapts w/ 50–100 demos | cross-embodiment motion transfer; runs on-robot, no cloud | demo |",
+  "| Figure Helix | Figure AI | Feb 2025 | S2 7B VLM + S1 80M | dual-system on-board, 35 DOF, S1@200Hz | ~500 hrs teleop (<5% of typical) | zero-shot grasp 'thousands' novel objects; 94.7% pick-place / 27 materials | demo |",
+  "| AgiBot GO-1 (ViLLA) | AgiBot/Zhiyuan | Mar 2025 | InternVL2.5-2B VLM + MoE | Latent Action Model (VQ-VAE) + Latent Planner + diffusion expert | AgiBot World: 1M+ traj, 217 tasks | >60% real success; +32% vs RDT; absorbs human/web video via latent actions | verified |",
+  "| OpenVLA-OFT | Stanford/Berkeley/PI et al | Feb 2025 | 7B (OpenVLA base) | parallel decode + chunking + L1 regression | LIBERO + fine-tune | LIBERO 76.5%→97.1%; throughput 26x; ~50Hz | reproduced |",
+  "| SmolVLA | Hugging Face / LeRobot | Jun 2025 | 450M | compact VLM + action expert | ~23k community trajectories | SO-100 real 51.7%→78.3% (+26.6pts); consumer HW | verified |",
+  "| GEN-θ (GEN-0) | Generalist AI | Nov 2025 | 7B→10B+ (phase transition @7B) | embodied foundation model | 270,000 hrs (+10k/wk); 5.6 hr task post-train | up to 99% peak; no novel-skill emergence (vendor-reported) | demo |",
+  "| DROID | consortium | upd. Apr 2025 | — | dataset (Franka Panda) | 76,000 traj / 350 hrs / 86 tasks / 564 scenes | single-embodiment scale anchor | verified |",
+  "| Helix-02 (claim) | Figure AI | Jan/May 2026 | humanoid 5-finger + fingertip tactile | System 0 controller | 1,000+ hrs human motion; 200k+ sim envs | claims 8-hr autonomous shifts, 61 sequential actions; NO success rates | demo |",
+  "| Gemini Robotics 1.5 | Google DeepMind | Sep 2025 | undisclosed | ER↔VLA agentic stack | undisclosed | gains on instruction/action/visual/task generalization, motion transfer | demo |",
+  "| Cosmos WFMs | NVIDIA | Jan 2025 | 4–14B variants + 12B upsampler + 7B AR decoder | world foundation models (diffusion + AR) | 20M hrs video / 9,000T tokens | physics-aware video for synthetic data; admits physics violations | verified |"
+ ],
+ "funding_rows": [
+  "| Company | Round | $ | Valuation | Date | Source |",
+  "| Physical Intelligence | Series B | $600M (total to $1.1B) | $5.6B post (up from $2.4B Nov-2024) | Nov 20 2025 | https://www.bloomberg.com/news/articles/2025-11-20/robotics-startup-physical-intelligence-valued-at-5-6-billion-in-new-funding |",
+  "| Physical Intelligence | reported talks | ~$1B | ~$11B (reported, unconfirmed) | Mar 27 2026 | TechCrunch 2026-03-27 |",
+  "| Figure AI | Series C | >$1B (total ~$1.9B) | $39B post (~15x vs $2.6B Feb-2024) | Sep 16 2025 | https://www.prnewswire.com/news-releases/figure-exceeds-1b-in-series-c-funding-at-39b-post-money-valuation-302556936.html |",
+  "| Skild AI | Series C | $1.4B | >$14B (largest robot-FM round; ~3x in ~7mo) | Jan 14 2026 | https://www.skild.ai/blogs/series-c |",
+  "| Apptronik | Series A-X extension | $520M (total Series A >$935M) | ~$5–5.5B ('3x Series A') | Feb 11 2026 (corrected from Mar) | https://news.crunchbase.com/venture/ai-humanoid-robot-funding-apptronik/ |",
+  "| 1X Technologies | reported raise | up to $1B | >$10B (~12x vs $820M Jan-2024) | Sep 2025 | https://techcrunch.com/2025/12/11/1x-struck-a-deal-to-send-its-home-humanoids-to-factories-and-warehouses/ |",
+  "| Agility Robotics | SPAC (Churchill Capital XI) | $2.5B deal | first US-listed pure-play humanoid | Jun 24 2026 | https://www.geekwire.com/2026/digit-maker-agility-robotics-to-go-public-in-2-5b-deal-heres-what-the-filings-say-about-its-finances/ |",
+  "| Unitree | STAR Market IPO | ~4.2B yuan (~$610M) raise | ~$7B target; FY25 rev 1.71B yuan, first profit | filed Mar 20 2026; hearing Jun 1 2026 | https://www.therobotreport.com/unitree-ipo-shows-a-real-hardware-business-the-humanoid-case-is-still-early/ |",
+  "| AgiBot/Zhiyuan | Tencent-led round | undisclosed | ~15B yuan (~$2.1B) target (up from ~10B) | Nov 2025 | https://www.scmp.com/tech/big-tech/article/3303837/chinese-tech-giant-tencent-joins-latest-investment-round-shanghai-robotics-start-agibot |",
+  "| Galbot | new round | >$300M ($800M cumulative) | $3B | Dec 2025 | https://www.prnewswire.com/news-releases/galbot-secures-over-300-million-in-new-funding-breaking-records-with-3-billion-valuation-in-chinas-humanoid-robot-sector-302647204.html |",
+  "| EngineAI | venture (XPeng, CATL backers) | $139M | undisclosed | Jul 2025 | China sector coverage |",
+  "| Fourier Intelligence | venture (SoftBank VF) | undisclosed | ~8B yuan / ~$1.1B pre-money (weakly sourced — possibly inconsistent w/ prior ~$3.5B) | May 2025 | China sector coverage |",
+  "| World Labs (Marble) | round (Autodesk-anchored, $200M) | $1B (total ~$1.23B) | undisclosed | round ~Feb 2026; Marble launch Nov 12 2025 | https://techcrunch.com/2025/11/12/fei-fei-lis-world-labs-speeds-up-the-world-model-race-with-marble-its-first-commercial-product/ |",
+  "| Genesis AI | seed (Eclipse + Khosla) | $105M | undisclosed | Jul 1 2025 | company/press coverage |"
+ ],
+ "deployment_rows": [
+  "| Company | Partner | Units | Task | Autonomy | Date | Source |",
+  "| Physical Intelligence (pi*0.6) | internal + real chocolate factory | (research) | espresso (5:30am–11:30pm), 50 novel laundry items, 59 boxes packed | autonomous w/ RL + teleop interventions in training loop; human resets/reward labels | Nov 2025 | https://arxiv.org/abs/2511.14759 |",
+  "| Tesla Optimus | Tesla (captive, Fremont/Giga TX) | few hundred (<500) | moving batteries in battery workshop | learning/data-collection only; ZERO useful work (Musk, Jan 2026); <50% human efficiency | 2025 → Jan 2026 | https://electrek.co/2026/04/22/tesla-optimus-production-fremont-model-sx-line/ |",
+  "| Figure | BotQ (own production) | 350+ Figure 03 built; rate 1/hr | package sorting; '8-hour autonomous shifts' claim | claimed autonomous; NO independent throughput/uptime audit | Apr–May 2026 | https://www.figure.ai/news/ramping-figure-03-production |",
+  "| 1X | consumer homes | 'a few hundred to a few thousand' | fold sweater (~2 min), load dishes (~5 min) | largely TELEOPERATED via VR; basic autonomy only | 2025 → ship 2026 | https://www.therobotreport.com/1x-announces-pre-order-launch-neo-humanoid-robot/ |",
+  "| Agility Robotics (Digit) | GXO (Georgia) | fleet | moved 100,000+ totes (most-documented commercial hours) | autonomous warehouse tote handling | by Nov 2025 | https://www.geekwire.com/2026/digit-maker-agility-robotics-to-go-public-in-2-5b-deal-heres-what-the-filings-say-about-its-finances/ |",
+  "| Agility Robotics (Digit) | Toyota | 7 units | RaaS, Ontario | RaaS deployment | Feb 2026 | https://www.geekwire.com/2026/digit-maker-agility-robotics-to-go-public-in-2-5b-deal-heres-what-the-filings-say-about-its-finances/ |",
+  "| Apptronik (Apollo) | Mercedes-Benz, GXO, Jabil | pilots | multi-task, multi-plant manufacturing pilots | supervised pilots; commercial scale 2026–27 | 2025–2026 | https://apptronik.com/apollo |",
+  "| Unitree | research/edu buyers + state | >5,500 shipped 2025 (32.4% global) | 73.6% research/edu, ~9% industrial, ~17% demo | mixed; mostly non-production | 2025 | https://www.therobotreport.com/unitree-ipo-shows-a-real-hardware-business-the-humanoid-case-is-still-early/ |",
+  "| AgiBot/Zhiyuan | China Mobile + state SOEs | ~5,100 shipped 2025 (~39% global) | R&D/customer-service/security (124M yuan order) | not autonomous industrial production | 2025 | https://www.scmp.com/tech/big-tech/article/3303837/chinese-tech-giant-tencent-joins-latest-investment-round-shanghai-robotics-start-agibot |",
+  "| UBTech (Walker S2) | BYD/Geely/Foxconn/SF Express + state | 'several hundred' in production | automotive/logistics; 566M yuan to state data centers | vendor-claimed (Co-Agent); autonomy unverified | Nov 2025 | https://www.prnewswire.com/news-releases/ubtech-humanoid-robot-walker-s2-begins-mass-production-and-delivery-with-orders-exceeding-800-million-yuan-302616924.html |",
+  "| Boston Dynamics (electric Atlas) | Hyundai | 2026 slots filled | parts handling; Hyundai plant intro 2028 | autonomous CES demo; production deploy 2028 | Jan 2026 | https://bostondynamics.com/blog/boston-dynamics-unveils-new-atlas-robot-to-revolutionize-industry/ |",
+  "| BD + Toyota Research Institute | joint research | demo | whole-body loco-manipulation (single LBM) | qualitative demo; no metrics disclosed | Aug 2025 | https://www.tri.global/news/ai-powered-robot-boston-dynamics-and-toyota-research-institute-takes-key-step-towards-general |",
+  "| China data factories | 40+ state-backed (Leju et al.) | ~24 operational; Beijing >10,000 m² | teleop data generation, 16 scenarios | 100% human teleop (~$3/hr) | 2025–2026 | https://restofworld.org/2026/china-robots-training-centers-workers/ |"
+ ],
+ "china_digest": "China is winning the early HARDWARE and DATA-VOLUME race while the autonomy question stays open. In 2025 the top six global humanoid shippers were all Chinese; Unitree alone shipped >5,500 units (~36x Figure+Tesla combined) and filed a STAR Market IPO showing a real hardware business — FY2025 revenue 1.71B yuan (~$250M), first profit, 60% gross margin. But its own prospectus reveals 73.6% of humanoid revenue is research/education and only ~9% true industrial, so unit counts are NOT deployed-and-working counts. AgiBot/Zhiyuan (Tencent-backed, ~$2.1B target) produced the largest open manipulation dataset (AgiBot World: 1M+ teleop trajectories, ~43.8T tokens) and the open GO-1/ViLLA model (>60% real success). The data flywheel runs on subsidized teleop: 40+ state-backed 'data factories' pay operators ~$3/hr. Deployment is policy-pushed — Beijing mandated 10,000 working humanoids by end-2026 — and underwritten by >$26B in city funds, ~10% buyer rebates, and the 15th Five-Year Plan naming embodied intelligence a strategic priority. Cost edge is structurally real (EV-derived actuator/battery supply chain: Unitree G1 ~$13.5k, R1 ~$5,900) but partly subsidy-inflated. Net: China refutes T10's 'incumbents-with-captive-revenue win' leg via state capital substituting for captive revenue, and confirms T6's teleop-as-data-path — but autonomy claims (UBTech Walker S2, Unitree industrial) are vendor marketing with no third-party field audit. Public = upper bound on autonomy, lower bound on scale.",
+ "tokens_estimate": "Re-estimate: the original thesis's '~100s of trillions of tokens' is unsupported and likely the WRONG axis. The largest disclosed real-robot corpus (AgiBot World Beta) is ~43.8T tokens — 2–3 orders of magnitude below '100s of trillions' — and the dominant published finding (ICLR 2025 power law, arXiv 2410.18647) is that generalization scales with environment/object DIVERSITY (exponents ~-0.20 to -0.37), with demonstrations-per-setting saturating at ~50. pi0.5 reaches ~94% out-of-distribution success after only ~104 training environments (arXiv 2504.16054), and SmolVLA hits 78.3% real-world success with 450M params and ~23k trajectories. So the binding constraint reads as diversity x quality x RL, not raw token volume. CRITICAL CAVEAT: this power law is for KNOWN-skill generalization to new objects/environments only — it EXPLICITLY excludes task-level (new-skill) generalization ('we do not consider task-level generalization at this stage'), which the authors estimate 'would require collecting vast amounts of data from thousands of tasks.' So for the T9 regime (genuinely new skills), no public scaling curve exists, and a 100s-of-trillions-token budget is neither confirmed nor refuted — it is unmeasured. Pragmatic re-estimate: ~tens of T tokens of DIVERSE real data + co-training + real-world RL gets reliable known-skill generalization today; the token budget for NEW-skill emergence is unknown and is the open empirical question (watch GEN-θ as it crosses ~1M hrs / ~hundreds of T tokens).",
+ "forward_view": "Timelines: the original 5–10+ year framing for general, autonomous, dexterous manipulation looks RIGHT to slightly LONG for locomotion (already largely solved) and RIGHT to slightly SHORT for reliable open-world dexterity. Locomotion is hardware-solved (H1 at 10 m/s; zero-shot sim-to-real); the wall is hand reliability and new-skill formation. Tesla's 2025 collapse — >90% miss on units, zero useful work, two hand redesigns, program-head exit — is the single strongest datapoint that the hard half is years out, not quarters.\n\nDoes 'Tesla wins' still hold? Weakening but not dead. Tesla's captive factory + balance sheet ($20B 2026 capex) is a genuine edge, but execution is slipping while well-funded independents (Figure $39B, PI $5.6B, Skild $14B, Apptronik ~$5.5B) and Chinese shippers race ahead. The 'challengers get acquired by big-tech' leg is REFUTED to date — Figure and 1X stayed independent; Agility chose a SPAC. China changes it most: state capital substitutes for captive revenue, so the 'only incumbents with revenue survive' logic breaks.\n\nFalsifiable dated predictions: (1) By Dec 31 2026, no humanoid maker will publish a THIRD-PARTY-AUDITED autonomous (no-teleop) multi-task factory deployment exceeding human throughput. (2) By mid-2027, Tesla will have shipped <2,000 externally-deployed Optimus units doing productive work (vs the 1M/yr capacity narrative). (3) By end-2027, neither Figure nor 1X will have been acquired by a big-tech company. (4) By end-2026, no peer-reviewed paper will demonstrate spontaneous NEW-skill emergence (a manipulation verb absent from training) from real-data scale ALONE (synthetic-video routes like DreamGen excepted). (5) China will hit unit-count but miss the 'actively working' spirit of its 10,000-by-2026 mandate, with most units in data-collection/demo rather than autonomous production. Secrecy caveat persists: all public results are a lower bound on capability and an upper bound on autonomy.",
+ "demo_only_watchlist": [
+  "Figure Helix-02 '8-hour (extended to 24/40-hour) autonomous shifts' and new dexterous skills 'previously out of reach' (pill extraction, syringe dosing) — NO success rates disclosed, no third-party audit; package-sorting specifically, autonomy rests on company assertion.",
+  "1X NEO autonomous HOME operation — CEO confirms it is materially teleoperated; autonomous consumer capability is aspirational, not demonstrated.",
+  "Tesla Optimus autonomous dexterity — all marquee demos (We,Robot Oct 2024, Diner Jul 2025) teleoperated; V3 hand redesigned twice and 'didn't actually work'; no autonomous in-factory success rate published.",
+  "BD/TRI single whole-body Large Behavior Model 'generalizes' — qualitative demo, zero disclosed task count / teleop hours / success rates.",
+  "BD Atlas zero-shot RL whole-body skills — curated demo videos, no on-hardware success-rate disclosure (only the ~150M sim-run training figure).",
+  "DexReMoE SO(3) in-hand reorientation generalizing to unseen geometries — IsaacGym SIM-ONLY, explicitly no real-world validation.",
+  "Generative world models (Cosmos, Genie 3, Marble) for robot training — no measured robot-task sim-to-real transfer; WoW IDM test shows <41% real-robot executability; physics still not grasped (IntPhys 2 ~chance).",
+  "NVIDIA DreamGen 22-new-verbs-from-synthetic-video — real but single-lab; not independently reproduced; corrected base model is WAN2.1, not Cosmos.",
+  "UBTech Walker S2 / Unitree industrial autonomy — vendor PR; no independent field audit of autonomy fraction vs teleop.",
+  "Chinese marathon/Games 'wins' — premapped rehearsed courses, ~38% autonomous / 62% teleop in 2026; spectacle, not manipulation capability.",
+  "GEN-θ (GEN-0) 99% peak / phase-transition scaling — vendor-reported, not peer-reviewed; no demonstrated novel-skill emergence."
+ ],
+ "contradictions_resolved": [
+  "Scale narrative (T3): some agents read the data as 'volume-bound' (AgiBot 1M traj, GEN-θ 270k hrs) while others showed strong results at tiny scale (SmolVLA 450M/23k traj; Helix ~500 hrs). Resolved via the ICLR 2025 power law: the binding axis is DIVERSITY not volume, and demos-per-setting saturate ~50 — so both are consistent; volume past the diversity threshold adds little.",
+  "New-skill generalization (T9): the dexterous-manipulation agent graded T9 CONFIRMED (every quantified source is known-skill only) while the VLA agent flagged 'partial refute at the margin' (pi0.5 homes, Helix objects). Resolved by distinguishing object/instruction/environment generalization (real, rising) from new-MOTOR-skill formation (not shown on verified evidence). Net grade UPDATED, core intact.",
+  "T4 internet-video: the VLA/data agents found human video clearly HELPS (EgoMimic +34–228%, DreamGen new verbs), seemingly refuting T4; the perception agent found generic Ego4D is still perception-only. Resolved: T4's literal 'weak signal / pretraining-only' is REFUTED for embodiment-matched co-training, but T4's MECHANISM (raw internet video isn't a drop-in substitute; gains decay as robot data scales) is vindicated.",
+  "Sim/world-models (T5): locomotion agent said sim-to-real now works (Atlas zero-shot, DexSim2Real 8.3% gap) → lean refute; world-model agent said models don't grasp physics (IntPhys 2 ~chance, WoW <41%) → confirm. Resolved by splitting the thesis: classical physics-engine RL closes the gap on narrow gross-body primitives; generative world models still fail contact physics. Grade UPDATED.",
+  "T8 hardware: perception/locomotion agent confirmed body is stable; hardware agent showed the HAND is an active bottleneck (Tesla halt, universal hand redesigns). Resolved as a split verdict — 'stable form factor enables flywheel' (body) holds, 'hardware isn't the bottleneck' (hand) is refuted.",
+  "Valuation contradiction: original brief guessed PI at $14B; the capital agent showed $14B is SKILD AI, and PI is $5.6B ($600M Series B). Corrected — used Skild $1.4B/$14B and PI $5.6B separately.",
+  "Corrected factual errors carried forward: DreamGen base model is WAN2.1 not Cosmos; Tactile-VLA 'gently' force is 0.75N not 4.68N; Apptronik $520M round closed Feb 11 2026 not March; GEN-0 is properly GEN-θ; Genesis simulator speed claim refuted (~0.29M FPS measured vs 43M claimed).",
+  "T10 'Tesla wins / challengers acquired': Tesla agent and capital agent both showed challengers raised mega-rounds and stayed independent (Figure $39B, 1X, Agility SPAC). Resolved: capital-intensity/timeline legs CONFIRMED, acquisition leg REFUTED, 'Tesla wins outright' downgraded to weakening-on-execution."
+ ]
+}
