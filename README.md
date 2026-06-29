@@ -1,4 +1,6 @@
-# robotics
+# Robotics
+
+<p class="subtitle"><em>A first-principles deep-dive from SLAM to robot foundation models — and why general-purpose humanoids remain years away, gated not by hardware, planning, or capital, but by the reliability of dexterous manipulation.</em></p>
 
 A deep-dive on the entire history of robotics, highlighting the series of innovations that have enabled general-purpose humanoids like Optimus, Figure, and the new wave of Chinese humanoids.
 
